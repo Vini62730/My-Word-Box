@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#c3d2bd">
+<meta name="color-scheme" content="light only">
+<title>My word box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+/* ====== SETTINGS: paste your Google OAuth Client ID in the script at the bottom (CLIENT_ID) ====== */
+:root{color-scheme:light;--bg:light-dark(#dde6d8,#1b231d);--ink:light-dark(#7b4b57,#e8efe5);--soft:light-dark(#946c74,#a9b9a8);--gold:#94702f;--rose:light-dark(#b07c86,#d9a3ad);--band:light-dark(#c3d2bd,#26322a);--bandink:light-dark(#7b4b57,#e2ecdc);--card:light-dark(#fbf9f3,#243027);--line:light-dark(#cdd8c7,#3a4a3e);--sage:light-dark(#7f9c84,#9fc2a5);--sagebg:light-dark(#eef3ea,#2c3a2f);--lav:light-dark(#f1ede4,#303a31);--blush:light-dark(#f6e9e8,#3a2f30)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 "Cormorant Garamond",Georgia,serif;font-weight:500;overflow-x:clip}
+h1,h2,.word,.letter{font-family:"Pinyon Script",cursive;font-weight:400;line-height:1.15;margin:0;color:var(--gold)!important}
+.entry .w{color:var(--ink)}
+button,input,textarea,select,nav a,.hint,.stat span,label small,#sync{font-family:Jost,system-ui,sans-serif}
+button,input,textarea,select{font-size:16px}
+button{cursor:pointer;border:0;border-radius:99px;min-height:44px;padding:0 22px;font-weight:500;letter-spacing:.02em}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{background:var(--band);color:var(--bandink);padding:22px 0 0;border-bottom:1px solid var(--line)}
+header .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(46px,9vw,64px)}
+.acct{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#sync{font-size:13px;color:var(--soft)}
+#signin{background:var(--card);color:var(--bandink);border:1px solid var(--line);min-height:40px;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
+nav a{flex:none;color:var(--bandink);text-decoration:none;font-size:15px;padding:12px 20px;border-radius:18px 18px 0 0;opacity:.75}
+nav a.on{background:var(--bg);opacity:1}
+nav a b{background:var(--rose);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px;margin-left:6px;font-weight:500}
+
+main{padding:26px 0 60px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.stat{border-radius:18px;padding:12px 16px;text-align:center}
+.stat:nth-child(1){background:var(--blush)}.stat:nth-child(2){background:var(--lav)}.stat:nth-child(3){background:var(--sagebg)}
+.stat strong{display:block;font-size:34px;font-weight:600;line-height:1.1}
+.stat span{color:var(--soft);font-size:13px}
+.flash{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:clamp(26px,5vw,52px);text-align:center;min-height:360px;display:flex;flex-direction:column;justify-content:center;gap:14px;box-shadow:0 22px 44px -30px light-dark(#4f6853,#000);position:relative}
+.flash::before{content:"";position:absolute;inset:10px;border:1px dashed var(--line);border-radius:22px;pointer-events:none}
+.word{font-size:clamp(56px,12vw,88px);color:var(--bandink);overflow-wrap:anywhere}
+.ph{color:var(--soft);font-style:italic}
+.say{background:var(--blush);color:var(--rose);border-radius:99px;width:54px;height:54px;padding:0;margin:0 auto;display:grid;place-items:center;border:1px solid var(--line)}
+.say svg{width:24px;height:24px}
+.say.sm{width:44px;height:44px;min-height:44px;margin:0}
+.say.sm svg{width:19px;height:19px}
+.meaning{font-size:26px;font-weight:600}
+.ex{color:var(--soft);font-style:italic;font-size:21px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px;position:relative}
+.primary{background:light-dark(#5b7661,#6f8f76);color:#fff}
+.forgot{background:var(--blush);color:var(--rose);border:1px solid var(--line);flex:1 1 140px;max-width:220px;min-height:54px;font-size:17px}
+.knew{background:var(--sage);color:#fff;flex:1 1 140px;max-width:220px;min-height:54px;font-size:17px}
+.ghost{background:transparent;color:var(--rose);border:1px solid var(--line)}
+.hint{color:var(--soft);font-size:14px}
+.empty h2{font-size:48px;color:var(--bandink)}
+
+form{display:grid;gap:16px;max-width:620px}
+label{display:grid;gap:6px;font-weight:600;font-size:20px}
+label small{font-weight:400;color:var(--soft);font-size:13px}
+input,textarea,select{width:100%;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink)}
+textarea{min-height:84px;resize:vertical;overflow-wrap:anywhere;field-sizing:content}
+textarea.one{min-height:0;resize:none;overflow:hidden;line-height:1.4}
+.newtopic{align-items:flex-start}
+.wline{display:flex;gap:10px;align-items:center}
+.wline textarea{flex:1}
+#formMsg{color:var(--sage);min-height:24px;font-weight:600}
+#formMsg.err{color:var(--rose)}
+.sectionTitle{font-size:52px;color:var(--bandink);margin-bottom:14px}
+.settings{margin-top:40px;padding-top:20px;border-top:1px dashed var(--line);display:grid;gap:12px;max-width:620px}
+.settings h2{font-size:40px;color:var(--bandink)}
+
+.tools{display:grid;gap:12px;margin-bottom:12px}
+.az{display:grid;grid-template-columns:repeat(auto-fill,minmax(32px,1fr));gap:4px;padding-bottom:6px}
+.az button{min-height:36px;padding:0;background:var(--card);color:var(--bandink);border:1px solid var(--line);font-size:15px}
+.az button:disabled{opacity:.3;cursor:default}
+.letter{font-size:56px;color:var(--rose);border-bottom:1px solid var(--line);margin:24px 0 4px;scroll-margin-top:12px}
+.entry{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 0;border-bottom:1px dashed var(--line)}
+.entry .w{font-size:26px;font-weight:700;overflow-wrap:anywhere}
+.entry .p{color:var(--soft);font-size:16px;margin-left:8px;font-weight:500;font-style:italic}
+.entry .m{font-weight:600}
+.entry .e{color:var(--soft);font-style:italic}
+.lvl{display:inline-flex;gap:3px;margin-top:6px}
+.lvl i{width:16px;height:6px;border-radius:3px;background:var(--line)}
+.lvl i.f{background:var(--sage)}
+.acts{display:flex;flex-direction:column;gap:6px}
+.acts button{min-height:40px;padding:0 14px;font-size:13px;background:var(--card);color:var(--bandink);border:1px solid var(--line)}
+.acts button.danger{background:var(--rose);color:#fff}
+
+/* ---------- quotes panel ---------- */
+#qBody>input{margin-bottom:16px}
+.cfront{font:700 clamp(28px,6vw,40px)/1.2 "Cormorant Garamond",serif;color:var(--ink);overflow-wrap:anywhere;position:relative}
+.cback{font-size:24px;font-weight:600;position:relative;white-space:pre-line}
+.cnote{color:var(--soft);font-style:italic;position:relative;white-space:pre-line}
+.citem{padding:14px 0;border-bottom:1px dashed var(--line)}
+.citem .f{font-weight:700;font-size:21px}
+.citem .b{white-space:pre-line}
+.citem .n{color:var(--soft);font-style:italic;white-space:pre-line}
+.studybar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+@media(max-width:520px){nav{gap:0}nav a{padding:10px 9px;font-size:14px}nav a b{margin-left:3px;padding:1px 6px}.wide{display:none}}
+@media(max-width:430px){nav a{padding:10px 6px;font-size:13px}nav a b{font-size:11px;padding:0 5px}}
+.topics{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.topic{border-radius:18px;padding:14px 16px;text-align:left;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;gap:4px;color:var(--ink);font:700 21px/1.2 "Cormorant Garamond",serif;border:1px solid var(--line)}
+.topic:nth-child(3n+1){background:var(--blush)}.topic:nth-child(3n+2){background:var(--lav)}.topic:nth-child(3n){background:var(--sagebg)}
+.topic svg{width:24px;height:24px;color:var(--gold)}
+.topic small{font:400 13px Jost,sans-serif;color:var(--soft)}
+.newtopic{display:flex;gap:8px;margin-top:16px}
+.newtopic textarea{flex:1}
+.link{background:none;color:var(--soft);padding:0;min-height:36px;font-size:14px}
+.tname{font:400 48px/1.15 "Pinyon Script",cursive;color:var(--gold);margin:4px 0 6px}
+.quote{border-left:2px solid var(--gold);padding:4px 0 4px 16px;margin:20px 0}
+.quote blockquote{margin:0;font-style:italic;font-size:22px;line-height:1.4}
+.quote blockquote::before{content:"“";color:var(--gold);font-size:30px;line-height:0;margin-right:2px;vertical-align:-6px}
+.quote .src{color:var(--soft);font-size:17px;margin-top:6px}
+.quote .tag{display:inline-block;font:13px Jost,sans-serif;background:var(--sagebg);color:var(--ink);border-radius:99px;padding:2px 10px;margin-top:6px}
+.qacts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.qacts button{min-height:36px;padding:0 14px;font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.qacts button.danger{background:var(--rose);color:#fff}
+.qform{display:grid;gap:12px;background:var(--sagebg);border-radius:18px;padding:16px;margin:14px 0}
+.qform label{font-size:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>My word box</h1>
+      <div class="acct"><span id="sync">Saved on this device</span><button id="signin" type="button">Sign in with Google</button></div>
+    </div>
+    <nav>
+      <a href="#review" id="t-review">Review <b id="dueBadge" hidden>0</b></a>
+      <a href="#add" id="t-add">Add<span class="wide"> a</span> word</a>
+      <a href="#words" id="t-words">Dictionary<span class="wide"> A–Z</span></a>
+      <a href="#cards" id="t-cards">Cards <b id="cBadge" hidden>0</b></a>
+      <a href="#quotes" id="t-quotes">Quotes</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="v-review">
+  <div class="stats">
+    <div class="stat"><strong id="sDue">–</strong><span>due today</span></div>
+    <div class="stat"><strong id="sTotal">–</strong><span>words</span></div>
+    <div class="stat"><strong id="sKnown">–</strong><span>well learned</span></div>
+  </div>
+  <div class="flash" id="card"><p class="hint">Loading your words…</p></div>
+  <p class="hint" style="text-align:center;margin-top:14px">Knew it → the word comes back later and later (1 day, 3 days, 1 week, 2 weeks, 1 month…). Forgot → it comes back tomorrow.</p>
+</section>
+
+<section id="v-add" hidden>
+  <h2 id="formTitle" class="sectionTitle">Add a word</h2>
+  <form id="f" autocomplete="off">
+    <label>Word or expression
+      <div class="wline"><textarea class="one" rows="1" id="fw" required placeholder="e.g. thorough"></textarea><button type="button" class="say sm" id="fSay" aria-label="Hear it"></button></div>
+    </label>
+    <label>Meaning <small>in Portuguese, English, or both</small>
+      <textarea class="one" rows="1" id="fm" required placeholder="e.g. completo, minucioso"></textarea>
+    </label>
+    <label>Example sentence <small>optional</small>
+      <textarea id="fe" placeholder="e.g. She did a thorough review of the lesson plans."></textarea>
+    </label>
+    <label>Pronunciation note <small>optional, e.g. /ˈθʌr.oʊ/ or "THUR-oh"</small>
+      <textarea class="one" rows="1" id="fp"></textarea>
+    </label>
+    <div class="row" style="justify-content:flex-start;margin:0">
+      <button class="primary" type="submit" id="fSubmit">Save word</button>
+      <button class="ghost" type="button" id="fCancel" hidden>Cancel</button>
+    </div>
+    <div id="formMsg" role="status"></div>
+  </form>
+
+  <div class="settings">
+    <h2>Settings</h2>
+    <label>Pronunciation accent
+      <select id="accent"><option value="en-US">American English</option><option value="en-GB">British English</option></select>
+    </label>
+    <div class="row" style="justify-content:flex-start;margin:0">
+      <button class="ghost" type="button" id="copyAnki">Copy all words (backup or Anki)</button>
+      <button class="ghost" type="button" id="signout" hidden>Sign out</button>
+    </div>
+    <div id="copyMsg" class="hint" role="status"></div>
+  </div>
+</section>
+
+<section id="v-words" hidden>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search your words or meanings">
+    <div class="az" id="az"></div>
+  </div>
+  <div id="list"></div>
+</section>
+<section id="v-cards" hidden>
+  <h2 class="sectionTitle">Memory cards</h2>
+  <div id="cBody"></div>
+</section>
+
+<section id="v-quotes" hidden>
+  <h2 class="sectionTitle">My quotes</h2>
+  <div id="qBody"></div>
+</section>
+</main>
+
+<script>
+{
+/* ================================================================
+   PASTE YOUR GOOGLE OAUTH CLIENT ID HERE (the same one as your planner works)
+   ================================================================ */
+const CLIENT_ID='PASTE_YOUR_CLIENT_ID.apps.googleusercontent.com';
+
+const SCOPE='https://www.googleapis.com/auth/drive.appdata';
+const FILE='wordbox.json';
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const INTERVALS=[1,1,3,7,14,30,60,120,240];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const LS='wordbox.words.v2', LSTOK='wordbox.token';
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* all records, including deleted ones (kept as "tombstones" so deletions sync) */
+let all=new Map(ls.get(LS,[]).map(w=>[w.id,w]));
+const live=()=>[...all.values()].filter(w=>!w.del);
+const LSQ='wordbox.quotes.v1';
+const q0=ls.get(LSQ,{topics:[],quotes:[]});
+let topics=new Map((q0.topics||[]).map(t=>[t.id,t])), quotes=new Map((q0.quotes||[]).map(q=>[q.id,q]));
+const LSC='wordbox.cards.v1';
+const c0=ls.get(LSC,{decks:[],cards:[]});
+let decks=new Map((c0.decks||[]).map(d=>[d.id,d])), cards=new Map((c0.cards||[]).map(c=>[c.id,c]));
+const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const againSet=new Set();
+let queue=[],cur=null,shown=false,editing=null,delArm=null;
+let accent=ls.get('wordbox.accent','en-US');
+$('accent').value=accent;
+$('fSay').innerHTML=SPK;
+
+/* ---------- pronunciation (built into the browser) ---------- */
+function speak(text){
+  text=String(text||'').trim(); if(!text||!('speechSynthesis' in window)) return;
+  const vs=speechSynthesis.getVoices();
+  const v=vs.find(v=>v.lang.replace('_','-')===accent)||vs.find(v=>/^en/i.test(v.lang));
+  const u=new SpeechSynthesisUtterance(text);u.lang=accent;if(v)u.voice=v;u.rate=.9;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+$('accent').onchange=e=>{accent=e.target.value;ls.set('wordbox.accent',accent)};
+$('fSay').onclick=()=>speak($('fw').value);
+
+/* ---------- Google Drive sync ---------- */
+let tc=null,tok=ls.get(LSTOK,null),fileId=null,saving=false,again=false,timer=null;
+const tokenOk=()=>tok&&tok.exp>Date.now();
+function setSync(t){$('sync').textContent=t}
+function updateAcct(){
+  const on=tokenOk();
+  $('signin').hidden=on;$('signout').hidden=!ls.get('wordbox.signed',false);
+  $('signin').textContent=ls.get('wordbox.signed',false)?'Reconnect Google':'Sign in with Google';
+  if(!on) setSync(ls.get('wordbox.signed',false)?'Saved on this device — reconnect to sync':'Saved on this device');
+}
+function initGoogle(){
+  if(!window.google?.accounts?.oauth2){setTimeout(initGoogle,300);return}
+  tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,callback:r=>{
+    if(r.error){setSync('Google sign-in failed');return}
+    tok={t:r.access_token,exp:Date.now()+(Number(r.expires_in)-60)*1000};
+    ls.set(LSTOK,tok);ls.set('wordbox.signed',true);updateAcct();sync();
+  }});
+}
+initGoogle();
+$('signin').onclick=()=>{
+  if(CLIENT_ID.startsWith('PASTE')){setSync('Add your Client ID in the file first');return}
+  if(tc) tc.requestAccessToken({prompt:ls.get('wordbox.signed',false)?'':'consent'});
+};
+$('signout').onclick=()=>{
+  try{if(tok)google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}
+  tok=null;fileId=null;ls.del(LSTOK);ls.set('wordbox.signed',false);updateAcct();
+};
+async function api(url,opt={}){
+  const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+tok.t}});
+  if(r.status===401){tok=null;ls.del(LSTOK);updateAcct();throw new Error('auth')}
+  if(!r.ok) throw new Error('drive '+r.status);
+  return r;
+}
+async function findFile(){
+  if(fileId) return fileId;
+  const r=await api('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id)&q='+encodeURIComponent(`name='${FILE}'`));
+  const j=await r.json();fileId=j.files?.[0]?.id||null;return fileId;
+}
+function mergeInto(map,remote){
+  let changed=false;
+  for(const w of remote){const mine=map.get(w.id);if(!mine||(w.upd||0)>(mine.upd||0)){map.set(w.id,w);changed=true}}
+  return changed;
+}
+async function sync(){
+  if(!tokenOk()){updateAcct();return}
+  if(saving){again=true;return}
+  saving=true;setSync('Syncing…');
+  try{
+    const id=await findFile();
+    if(id){const r=await api(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`);const j=await r.json().catch(()=>({}));
+      if(mergeInto(all,j.words||[])){ls.set(LS,[...all.values()]);renderAll()}
+      const a=mergeInto(topics,j.topics||[]),b=mergeInto(quotes,j.quotes||[]);
+      if(a||b){saveQ();renderQ(true)}
+      const c=mergeInto(decks,j.decks||[]),d=mergeInto(cards,j.cards||[]);
+      if(c||d){saveC();cardsBadge();renderC(true)}}
+    const body=JSON.stringify({app:'wordbox',v:4,words:[...all.values()],topics:[...topics.values()],quotes:[...quotes.values()],decks:[...decks.values()],cards:[...cards.values()]});
+    if(id){await api(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body})}
+    else{
+      const fd=new FormData();
+      fd.append('metadata',new Blob([JSON.stringify({name:FILE,parents:['appDataFolder']})],{type:'application/json'}));
+      fd.append('file',new Blob([body],{type:'application/json'}));
+      const r=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',body:fd});
+      fileId=(await r.json()).id;
+    }
+    const t=new Date();setSync('Synced with Google · '+pad(t.getHours())+':'+pad(t.getMinutes()));
+  }catch(e){if(e.message!=='auth')setSync('Offline — saved on this device, will sync later')}
+  saving=false;
+  if(again){again=false;sync()}
+}
+function queueSync(){clearTimeout(timer);timer=setTimeout(sync,1200)}
+addEventListener('focus',()=>{if(tokenOk())sync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tokenOk())sync()});
+updateAcct();if(tokenOk())sync();
+
+/* ---------- saving ---------- */
+function put(w){w.upd=Date.now();all.set(w.id,w);ls.set(LS,[...all.values()]);renderAll();queueSync()}
+function remove(id){const w=all.get(id);if(!w)return;put({id,del:true})}
+
+/* ---------- views ---------- */
+function route(){
+  const h=(location.hash||'#review').slice(1);
+  const V=['review','add','words','cards','quotes'];
+  const v=V.includes(h)?h:'review';
+  for(const k of V){$('v-'+k).hidden=k!==v;$('t-'+k).classList.toggle('on',k===v)}
+  if(v==='quotes'&&window.__qReady)renderQ();
+  if(v==='cards'&&window.__qReady)renderC();
+}
+addEventListener('hashchange',route);route();
+
+function dueList(){const t=today();return live().filter(w=>(w.due||t)<=t)}
+function renderAll(){renderStats();if(!cur||!all.get(cur.id)||all.get(cur.id).del)nextCard(true);else renderCard();renderList()}
+function renderStats(){
+  const due=dueList().length,L=live();
+  $('sDue').textContent=due;$('sTotal').textContent=L.length;
+  $('sKnown').textContent=L.filter(w=>(w.lvl||0)>=4).length;
+  $('dueBadge').hidden=!due;$('dueBadge').textContent=due;
+}
+
+/* ---------- review ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const isLive=id=>{const w=all.get(id);return w&&!w.del};
+function nextCard(rebuild){
+  if(rebuild||!queue.length){
+    queue=queue.filter(isLive);const inQ=new Set(queue);
+    for(const w of shuffle(dueList())) if(!inQ.has(w.id)) queue.push(w.id);
+  }
+  const id=queue.shift();cur=id?all.get(id):null;shown=false;renderCard();
+}
+function renderCard(){
+  const c=$('card');
+  if(!cur){
+    c.innerHTML=live().length
+      ?`<div class="empty"><h2>All done for today</h2><p class="hint">Come back tomorrow — your next words will be waiting.</p><div class="row"><a href="#add"><button class="primary">Add a new word</button></a></div></div>`
+      :`<div class="empty"><h2>Your word box is empty</h2><p class="hint">Add the first word you learned today.</p><div class="row"><a href="#add"><button class="primary">Add a word</button></a></div></div>`;
+    return;
+  }
+  const w=cur;
+  c.innerHTML=`<div class="word">${esc(w.w)}</div>
+    ${w.ph?`<div class="ph">${esc(w.ph)}</div>`:''}
+    <button class="say" id="cSay" aria-label="Hear the pronunciation">${SPK}</button>
+    ${shown?`<div class="meaning">${esc(w.m)}</div>${w.ex?`<div class="ex">“${esc(w.ex)}”</div>`:''}
+      <div class="row"><button class="forgot" id="bF">Forgot</button><button class="knew" id="bK">Knew it</button></div>`
+      :`<div class="row"><button class="primary" id="bShow" style="min-height:54px;font-size:17px;padding:0 34px">Show meaning</button></div><p class="hint" style="position:relative">Try to remember the meaning first. Tap the speaker to hear it.</p>`}`;
+  $('cSay').onclick=()=>speak(w.w);
+  if(shown){$('bF').onclick=()=>grade(false);$('bK').onclick=()=>grade(true)}
+  else $('bShow').onclick=()=>{shown=true;renderCard();speak(w.w)};
+}
+function grade(ok){
+  const w={...all.get(cur.id)};
+  if(ok){w.lvl=Math.min((w.lvl||0)+1,INTERVALS.length-1);w.due=addDays(INTERVALS[w.lvl])}
+  else{w.lvl=0;w.due=addDays(1);if(!againSet.has(w.id)){againSet.add(w.id);queue.push(w.id)}}
+  w.reviews=(w.reviews||0)+1;
+  put(w);nextCard(false);
+}
+
+/* ---------- add / edit ---------- */
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const w=$('fw').value.trim(),m=$('fm').value.trim();if(!w||!m)return;
+  const msg=$('formMsg');
+  if(live().find(x=>x.w.toLowerCase()===w.toLowerCase()&&x.id!==editing)){msg.className='err';msg.textContent=`"${w}" is already in your box.`;return}
+  const base=editing?all.get(editing):{id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),lvl:0,due:today(),added:Date.now(),reviews:0};
+  put({...base,w,m,ex:$('fe').value.trim(),ph:$('fp').value.trim()});
+  msg.className='';msg.textContent=editing?`Saved changes to "${w}".`:`Added "${w}" ✓ — it's ready to review.`;
+  const wasEdit=editing;resetForm();
+  if(wasEdit)location.hash='#words';else $('fw').focus();
+};
+function resetForm(){editing=null;$('f').reset();setTimeout(()=>document.querySelectorAll('#f textarea').forEach(t=>{t.style.height=''}),0);$('formTitle').textContent='Add a word';$('fSubmit').textContent='Save word';$('fCancel').hidden=true}
+$('fCancel').onclick=()=>{resetForm();$('formMsg').textContent='';location.hash='#words'};
+function startEdit(id){
+  const w=all.get(id);if(!w)return;
+  editing=id;$('fw').value=w.w;$('fm').value=w.m;$('fe').value=w.ex||'';$('fp').value=w.ph||'';
+  $('formTitle').textContent='Edit word';$('fSubmit').textContent='Save changes';$('fCancel').hidden=false;$('formMsg').textContent='';
+  location.hash='#add';
+}
+
+/* ---------- dictionary A–Z ---------- */
+const LETTERS='ABCDEFGHIJKLMNOPQRSTUVWXYZ#'.split('');
+const letterOf=w=>{const c=w.normalize('NFD').replace(/[̀-ͯ]/g,'').charAt(0).toUpperCase();return /[A-Z]/.test(c)?c:'#'};
+function renderList(){
+  const q=$('q').value.trim().toLowerCase();
+  const L=live().filter(w=>!q||w.w.toLowerCase().includes(q)||w.m.toLowerCase().includes(q)||(w.ex||'').toLowerCase().includes(q))
+    .sort((a,b)=>a.w.localeCompare(b.w,'en',{sensitivity:'base'}));
+  const groups={};for(const w of L)(groups[letterOf(w.w)]??=[]).push(w);
+  $('az').innerHTML=LETTERS.map(l=>`<button type="button" data-l="${l}" ${groups[l]?'':'disabled'}>${l}</button>`).join('');
+  if(!L.length){$('list').innerHTML=`<p class="hint" style="margin-top:20px">${live().length?'No words match your search.':'No words yet. Words you add will appear here in alphabetical order.'}</p>`;return}
+  $('list').innerHTML=LETTERS.filter(l=>groups[l]).map(l=>`<div class="letter" id="L-${l==='#'?'other':l}">${l}</div>`+groups[l].map(w=>{
+    const lv=Math.min(w.lvl||0,5);
+    return `<div class="entry" data-id="${esc(w.id)}">
+      <button class="say sm" data-act="say" aria-label="Hear ${esc(w.w)}">${SPK}</button>
+      <div><div class="w">${esc(w.w)}${w.ph?`<span class="p">${esc(w.ph)}</span>`:''}</div>
+        <div class="m">${esc(w.m)}</div>${w.ex?`<div class="e">“${esc(w.ex)}”</div>`:''}
+        <div class="lvl" title="How well you know it">${[0,1,2,3,4].map(i=>`<i class="${i<lv?'f':''}"></i>`).join('')}</div></div>
+      <div class="acts"><button data-act="edit">Edit</button><button data-act="del" class="${delArm===w.id?'danger':''}">${delArm===w.id?'Tap to confirm':'Delete'}</button></div>
+    </div>`}).join('')).join('');
+}
+$('q').oninput=renderList;
+$('az').onclick=e=>{const b=e.target.closest('button[data-l]');if(!b||b.disabled)return;const el=$('L-'+(b.dataset.l==='#'?'other':b.dataset.l));el&&el.scrollIntoView({behavior:'smooth',block:'start'})};
+$('list').onclick=e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const id=b.closest('.entry').dataset.id,w=all.get(id);if(!w)return;
+  if(b.dataset.act==='say')speak(w.w);
+  if(b.dataset.act==='edit'){delArm=null;startEdit(id)}
+  if(b.dataset.act==='del'){
+    if(delArm===id){delArm=null;remove(id)}
+    else{delArm=id;renderList();setTimeout(()=>{if(delArm===id){delArm=null;renderList()}},4000)}
+  }
+};
+
+/* ---------- copy for backup / Anki ---------- */
+$('copyAnki').onclick=async()=>{
+  const lines=live().sort((a,b)=>a.w.localeCompare(b.w)).map(w=>[w.w,[w.m,w.ex,w.ph].filter(Boolean).join(' — ')].map(s=>s.replace(/[\t\n]/g,' ')).join('\t'));
+  try{await navigator.clipboard.writeText(lines.join('\n'));$('copyMsg').textContent=`Copied ${lines.length} words (one per line, tab-separated — Anki can import this).`}
+  catch(e){$('copyMsg').textContent='Copying was blocked by the browser.'}
+};
+
+/* ---------- quotes ---------- */
+const FOLDER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+let qView='home',qTopic=null,qForm=null,qRen=false,tDel=false,qDel=null,qSearch='';
+function saveQ(){ls.set(LSQ,{topics:[...topics.values()],quotes:[...quotes.values()]})}
+function putT(t){t.upd=Date.now();topics.set(t.id,t);saveQ();queueSync()}
+function putQ(q){q.upd=Date.now();quotes.set(q.id,q);saveQ();queueSync()}
+const liveT=()=>[...topics.values()].filter(t=>!t.del).sort((a,b)=>a.name.localeCompare(b.name,'pt',{sensitivity:'base'}));
+const liveQ=()=>[...quotes.values()].filter(q=>!q.del&&topics.get(q.topic)&&!topics.get(q.topic).del);
+const srcLine=q=>[q.author,q.src].filter(Boolean).map(esc).join(', ');
+
+
+function quoteHTML(q,inSearch){
+  const t=topics.get(q.topic);
+  return `<div class="quote" data-id="${esc(q.id)}"><blockquote>${esc(q.text)}</blockquote>
+    ${srcLine(q)?`<div class="src">— ${srcLine(q)}</div>`:''}
+    ${inSearch?`<span class="tag">${esc(t?.name)}</span>`:''}
+    <div class="qacts"><button data-act="qsay">Listen</button><button data-act="qcopy">Copy</button>
+    ${inSearch?`<button data-act="open" data-id="${esc(q.topic)}">Open topic</button>`
+      :`<button data-act="qedit">Edit</button><button data-act="qdel" class="${qDel===q.id?'danger':''}">${qDel===q.id?'Tap to confirm':'Delete'}</button>`}</div></div>`;
+}
+function formHTML(){
+  const q=qForm==='new'?{text:'',author:'',src:'',topic:qTopic}:quotes.get(qForm);
+  return `<form class="qform" id="qF">
+    <label>Quote<textarea id="qT" required placeholder="Write the quote here">${esc(q.text)}</textarea></label>
+    <label>Author <small>optional</small><textarea class="one" rows="1" id="qA" placeholder="e.g. Paulo Freire">${esc(q.author||'')}</textarea></label>
+    <label>Where I took it from<textarea class="one" rows="1" id="qS" required placeholder="e.g. Pedagogia da Autonomia, a film, a podcast, a class…">${esc(q.src||'')}</textarea></label>
+    <label>Topic<select id="qTo">${liveT().map(t=>`<option value="${esc(t.id)}" ${t.id===q.topic?'selected':''}>${esc(t.name)}</option>`).join('')}</select></label>
+    <div class="row" style="justify-content:flex-start;margin:0"><button class="primary" type="submit">Save quote</button><button class="ghost" type="button" data-act="qcancel">Cancel</button></div>
+  </form>`;
+}
+function renderQ(fromSync){
+  if($('v-quotes').hidden)return;
+  if(fromSync&&(qForm||qRen||document.activeElement?.id==='ntI'))return;
+  const b=$('qBody');
+  if(qView==='topic'){
+    const t=topics.get(qTopic);
+    if(!t||t.del){qView='home';return renderQ()}
+    const qs=liveQ().filter(q=>q.topic===t.id).sort((a,c)=>(c.added||0)-(a.added||0));
+    b.innerHTML=`<button class="link" data-act="home">‹ All topics</button>
+      ${qRen?`<form class="newtopic" id="renF"><textarea class="one" rows="1" id="renI" required>${esc(t.name)}</textarea><button class="primary" type="submit">Save</button></form>`:`<h3 class="tname">${esc(t.name)}</h3>`}
+      <div class="qacts"><button data-act="ren">Rename</button><button data-act="tdel" class="${tDel?'danger':''}">${tDel?(qs.length?`Tap to delete topic and its ${qs.length} quote${qs.length>1?'s':''}`:'Tap to confirm'):'Delete topic'}</button></div>
+      ${qForm?formHTML():`<button class="primary" data-act="new" style="margin:16px 0 4px">+ Add a quote</button>`}
+      ${qs.filter(q=>q.id!==qForm).map(q=>quoteHTML(q,false)).join('')||(qForm?'':'<p class="hint">No quotes in this topic yet.</p>')}`;
+    if($('renF'))$('renF').onsubmit=e=>{e.preventDefault();const n=$('renI').value.trim();if(n)putT({...t,name:n});qRen=false;renderQ()};
+    if($('qF')){
+      $('qF').onsubmit=e=>{
+        e.preventDefault();
+        const text=$('qT').value.trim(),src=$('qS').value.trim();if(!text||!src)return;
+        const base=qForm==='new'?{id:newId('q'),added:Date.now()}:quotes.get(qForm);
+        const topic=$('qTo').value||qTopic;
+        putQ({...base,text,author:$('qA').value.trim(),src,topic});
+        qForm=null;qTopic=topic;renderQ();
+      };
+      $('qT').focus();
+    }
+  }else{
+    b.innerHTML=`<input id="qs" type="search" placeholder="Search all your quotes" value="${esc(qSearch)}"><div id="qRes"></div>`;
+    $('qs').oninput=e=>{qSearch=e.target.value;renderQRes()};
+    renderQRes();
+  }
+}
+function renderQRes(){
+  const r=$('qRes');if(!r)return;
+  const s=qSearch.trim().toLowerCase();
+  if(s){
+    const m=liveQ().filter(q=>[q.text,q.author,q.src].some(x=>(x||'').toLowerCase().includes(s)));
+    r.innerHTML=m.length?m.map(q=>quoteHTML(q,true)).join(''):'<p class="hint">No quotes match your search.</p>';return;
+  }
+  const T=liveT(),Q=liveQ();
+  r.innerHTML=`${T.length?`<div class="topics">${T.map(t=>{const n=Q.filter(q=>q.topic===t.id).length;return `<button type="button" class="topic" data-act="open" data-id="${esc(t.id)}">${FOLDER}<span>${esc(t.name)}</span><small>${n} quote${n===1?'':'s'}</small></button>`}).join('')}</div>`
+    :'<p class="hint">Create your first topic — for example Motivation, Teaching or Life.</p>'}
+    <form class="newtopic" id="ntF"><textarea class="one" rows="1" id="ntI" required placeholder="New topic name"></textarea><button class="primary" type="submit">Create</button></form>`;
+  $('ntF').onsubmit=e=>{
+    e.preventDefault();const n=$('ntI').value.trim();if(!n)return;
+    const ex=liveT().find(t=>t.name.toLowerCase()===n.toLowerCase());
+    const id=ex?ex.id:newId('t');if(!ex)putT({id,name:n,added:Date.now()});
+    qTopic=id;qView='topic';qForm=null;renderQ();
+  };
+}
+$('qBody').onclick=async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const act=b.dataset.act,qEl=b.closest('.quote'),q=qEl?quotes.get(qEl.dataset.id):null;
+  if(act==='home'){qView='home';qForm=null;qRen=false;tDel=false;renderQ()}
+  if(act==='open'){qTopic=b.dataset.id;qView='topic';qForm=null;qRen=false;tDel=false;qSearch='';renderQ()}
+  if(act==='new'){qForm='new';renderQ()}
+  if(act==='qcancel'){qForm=null;renderQ()}
+  if(act==='ren'){qRen=!qRen;renderQ();if(qRen)$('renI').focus()}
+  if(act==='tdel'){
+    if(tDel){const t=topics.get(qTopic);for(const x of liveQ().filter(x=>x.topic===qTopic))putQ({id:x.id,del:true});putT({id:t.id,name:t.name,del:true});tDel=false;qView='home';renderQ()}
+    else{tDel=true;renderQ();setTimeout(()=>{if(tDel){tDel=false;renderQ()}},4000)}
+  }
+  if(!q)return;
+  if(act==='qsay')speak(q.text);
+  if(act==='qcopy'){
+    const txt=`“${q.text}”`+(srcLine(q)?` — ${[q.author,q.src].filter(Boolean).join(', ')}`:'');
+    try{await navigator.clipboard.writeText(txt);b.textContent='Copied ✓'}catch(_){b.textContent='Copy blocked'}
+    setTimeout(()=>{b.textContent='Copy'},1500);
+  }
+  if(act==='qedit'){qForm=q.id;renderQ()}
+  if(act==='qdel'){
+    if(qDel===q.id){qDel=null;putQ({id:q.id,del:true});renderQ()}
+    else{qDel=q.id;renderQ();setTimeout(()=>{if(qDel===q.id){qDel=null;renderQ()}},4000)}
+  }
+};
+
+/* ---------- memory cards ---------- */
+let cView='home',cDeck=null,cForm=null,cRen=false,dDel=false,cDel=null,cQueue=[],cCur=null,cShown=false,cBack='home';
+const cAgain=new Set();
+function saveC(){ls.set(LSC,{decks:[...decks.values()],cards:[...cards.values()]})}
+function putD(d){d.upd=Date.now();decks.set(d.id,d);saveC();queueSync()}
+function putC(c){c.upd=Date.now();cards.set(c.id,c);saveC();cardsBadge();queueSync()}
+const liveD=()=>[...decks.values()].filter(d=>!d.del).sort((a,b)=>a.name.localeCompare(b.name,'pt',{sensitivity:'base'}));
+const liveC=()=>[...cards.values()].filter(c=>!c.del&&decks.get(c.deck)&&!decks.get(c.deck).del);
+const isDue=c=>(c.due||today())<=today();
+const dueC=deck=>liveC().filter(c=>(!deck||c.deck===deck)&&isDue(c));
+function cardsBadge(){const n=dueC().length;$('cBadge').hidden=!n;$('cBadge').textContent=n}
+
+function cardFormHTML(){
+  const c=cForm==='new'?{front:'',back:'',note:'',deck:cDeck}:cards.get(cForm);
+  return `<form class="qform" id="cF">
+    <label>Front <small>the question, term or prompt</small><textarea id="cFr" required placeholder="e.g. What are the 4 language skills?">${esc(c.front)}</textarea></label>
+    <label>Back <small>the answer</small><textarea id="cBa" required placeholder="e.g. Listening, speaking, reading and writing">${esc(c.back)}</textarea></label>
+    <label>Note <small>optional — an example or explanation</small><textarea id="cNo">${esc(c.note||'')}</textarea></label>
+    <label>Topic<select id="cDe">${liveD().map(d=>`<option value="${esc(d.id)}" ${d.id===c.deck?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label>
+    <div class="row" style="justify-content:flex-start;margin:0"><button class="primary" type="submit">Save card</button><button class="ghost" type="button" data-cact="cancel">Cancel</button></div>
+  </form>`;
+}
+function renderC(fromSync){
+  if($('v-cards').hidden)return;
+  if(fromSync&&(cForm||cRen||cView==='study'||document.activeElement?.id==='ndI'))return;
+  const b=$('cBody');
+  if(cView==='study'){
+    const left=cQueue.length+(cCur?1:0);
+    if(!cCur){
+      b.innerHTML=`<div class="flash"><div class="empty"><h2>All done!</h2><p class="hint">Great work. The cards will come back when it's time to review them.</p><div class="row"><button class="primary" data-cact="exit">Back to my cards</button></div></div></div>`;return;
+    }
+    const d=decks.get(cCur.deck),c=cCur;
+    b.innerHTML=`<div class="studybar"><button class="link" data-cact="exit">‹ Stop</button><span class="hint">${esc(d?.name)} · ${left} left</span></div>
+    <div class="flash"><div class="cfront">${esc(c.front)}</div>
+      ${d?.en?`<button class="say" data-cact="say" data-t="front" aria-label="Listen">${SPK}</button>`:''}
+      ${cShown?`<div class="cback">${esc(c.back)}</div>${c.note?`<div class="cnote">${esc(c.note)}</div>`:''}
+        <div class="row"><button class="forgot" data-cact="forgot">Forgot</button><button class="knew" data-cact="knew">Knew it</button></div>`
+        :`<div class="row"><button class="primary" data-cact="show" style="min-height:54px;font-size:17px;padding:0 34px">Show answer</button></div>`}
+    </div>`;
+    return;
+  }
+  if(cView==='deck'){
+    const d=decks.get(cDeck);
+    if(!d||d.del){cView='home';return renderC()}
+    const cs=liveC().filter(c=>c.deck===d.id).sort((a,c)=>(c.added||0)-(a.added||0)),due=cs.filter(isDue).length;
+    b.innerHTML=`<button class="link" data-cact="home">‹ All topics</button>
+      ${cRen?`<form class="newtopic" id="drF"><textarea class="one" rows="1" id="drI" required>${esc(d.name)}</textarea><button class="primary" type="submit">Save</button></form>`:`<h3 class="tname">${esc(d.name)}</h3>`}
+      <div class="qacts"><button data-cact="ren">Rename</button><button data-cact="en">${d.en?'Listen button: on':'Listen button: off'}</button>
+        <button data-cact="ddel" class="${dDel?'danger':''}">${dDel?(cs.length?`Tap to delete topic and its ${cs.length} card${cs.length>1?'s':''}`:'Tap to confirm'):'Delete topic'}</button></div>
+      <div class="row" style="justify-content:flex-start;margin:16px 0 4px">
+        ${due?`<button class="knew" style="flex:none;padding:0 26px" data-cact="study">Study now (${due} due)</button>`:cs.length?`<button class="ghost" data-cact="practise">Practise all ${cs.length} cards</button>`:''}
+        ${cForm?'':`<button class="primary" data-cact="new">+ Add a card</button>`}
+      </div>
+      ${d.en?'':'<p class="hint">Turn on the listen button if the cards in this topic are in English.</p>'}
+      ${cForm?cardFormHTML():''}
+      ${cs.filter(c=>c.id!==cForm).map(c=>{const lv=Math.min(c.lvl||0,5);return `<div class="citem" data-id="${esc(c.id)}">
+        <div class="f">${esc(c.front)}</div><div class="b">${esc(c.back)}</div>${c.note?`<div class="n">${esc(c.note)}</div>`:''}
+        <div class="lvl">${[0,1,2,3,4].map(i=>`<i class="${i<lv?'f':''}"></i>`).join('')}</div>
+        <div class="qacts"><button data-cact="cedit">Edit</button><button data-cact="cdel" class="${cDel===c.id?'danger':''}">${cDel===c.id?'Tap to confirm':'Delete'}</button></div></div>`}).join('')
+        ||(cForm?'':'<p class="hint">No cards yet. Add your first one.</p>')}`;
+    if($('drF'))$('drF').onsubmit=e=>{e.preventDefault();const n=$('drI').value.trim();if(n)putD({...d,name:n});cRen=false;renderC()};
+    if($('cF')){
+      $('cF').onsubmit=e=>{
+        e.preventDefault();
+        const front=$('cFr').value.trim(),back=$('cBa').value.trim();if(!front||!back)return;
+        const wasNew=cForm==='new';
+        const base=wasNew?{id:newId('c'),added:Date.now(),lvl:0,due:today(),reviews:0}:cards.get(cForm);
+        const deck=$('cDe').value||cDeck;
+        putC({...base,front,back,note:$('cNo').value.trim(),deck});
+        cDeck=deck;cForm=wasNew?'new':null;renderC();
+      };
+      $('cFr').focus();
+    }
+    return;
+  }
+  const D=liveD(),C=liveC(),allDue=C.filter(isDue).length;
+  b.innerHTML=`${allDue?`<div class="row" style="justify-content:flex-start;margin:0 0 16px"><button class="knew" style="flex:none;padding:0 26px" data-cact="studyall">Study all due cards (${allDue})</button></div>`:''}
+    ${D.length?`<div class="topics">${D.map(d=>{const cs=C.filter(c=>c.deck===d.id),n=cs.length,du=cs.filter(isDue).length;
+      return `<button type="button" class="topic" data-cact="open" data-id="${esc(d.id)}">${FOLDER}<span>${esc(d.name)}</span><small>${n} card${n===1?'':'s'}${du?` · ${du} due`:''}</small></button>`}).join('')}</div>`
+      :'<p class="hint">Create a topic for something you want to study — for example Teaching methods, Grammar or BNCC.</p>'}
+    <form class="newtopic" id="ndF"><textarea class="one" rows="1" id="ndI" required placeholder="New study topic"></textarea><button class="primary" type="submit">Create</button></form>`;
+  $('ndF').onsubmit=e=>{
+    e.preventDefault();const n=$('ndI').value.trim();if(!n)return;
+    const ex=liveD().find(d=>d.name.toLowerCase()===n.toLowerCase());
+    const id=ex?ex.id:newId('d');if(!ex)putD({id,name:n,added:Date.now(),en:false});
+    cDeck=id;cView='deck';cForm=ex?null:'new';renderC();
+  };
+}
+function cStart(list,back){cQueue=shuffle(list.map(c=>c.id));cAgain.clear();cBack=back;cView='study';cNext()}
+function cNext(){let id;while((id=cQueue.shift())){const c=cards.get(id);if(c&&!c.del){cCur=c;cShown=false;renderC();return}}cCur=null;renderC()}
+function cGrade(ok){
+  const c={...cards.get(cCur.id)},due=isDue(c);
+  if(ok){if(due){c.lvl=Math.min((c.lvl||0)+1,INTERVALS.length-1);c.due=addDays(INTERVALS[c.lvl])}}
+  else{c.lvl=0;c.due=addDays(1);if(!cAgain.has(c.id)){cAgain.add(c.id);cQueue.push(c.id)}}
+  c.reviews=(c.reviews||0)+1;putC(c);cNext();
+}
+$('cBody').onclick=e=>{
+  const b=e.target.closest('[data-cact]');if(!b)return;
+  const act=b.dataset.cact,item=b.closest('.citem'),c=item?cards.get(item.dataset.id):null;
+  if(act==='home'){cView='home';cForm=null;cRen=false;dDel=false;renderC()}
+  if(act==='open'){cDeck=b.dataset.id;cView='deck';cForm=null;cRen=false;dDel=false;renderC()}
+  if(act==='new'){cForm='new';renderC()}
+  if(act==='cancel'){cForm=null;renderC()}
+  if(act==='ren'){cRen=!cRen;renderC();if(cRen)$('drI').focus()}
+  if(act==='en'){const d=decks.get(cDeck);putD({...d,en:!d.en});renderC()}
+  if(act==='ddel'){
+    if(dDel){const d=decks.get(cDeck);for(const x of liveC().filter(x=>x.deck===cDeck))putC({id:x.id,del:true});putD({id:d.id,name:d.name,del:true});dDel=false;cView='home';renderC()}
+    else{dDel=true;renderC();setTimeout(()=>{if(dDel){dDel=false;renderC()}},4000)}
+  }
+  if(act==='study')cStart(dueC(cDeck),'deck');
+  if(act==='practise')cStart(liveC().filter(x=>x.deck===cDeck),'deck');
+  if(act==='studyall')cStart(dueC(),'home');
+  if(act==='show'){cShown=true;renderC()}
+  if(act==='knew')cGrade(true);
+  if(act==='forgot')cGrade(false);
+  if(act==='say'&&cCur)speak(cCur.front);
+  if(act==='exit'){cView=cBack==='deck'&&decks.get(cDeck)&&!decks.get(cDeck).del?'deck':'home';cCur=null;cQueue=[];renderC()}
+  if(!c)return;
+  if(act==='cedit'){cForm=c.id;renderC()}
+  if(act==='cdel'){
+    if(cDel===c.id){cDel=null;putC({id:c.id,del:true});renderC()}
+    else{cDel=c.id;renderC();setTimeout(()=>{if(cDel===c.id){cDel=null;renderC()}},4000)}
+  }
+};
+cardsBadge();
+
+/* ---------- text boxes grow with the text ---------- */
+function fit(t){if(t.tagName!=='TEXTAREA')return;t.style.height='auto';t.style.height=t.scrollHeight+2+'px'}
+const fitAll=()=>document.querySelectorAll('textarea').forEach(t=>{if(t.offsetParent)fit(t)});
+document.addEventListener('input',e=>fit(e.target));
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.classList?.contains('one')){e.preventDefault();e.target.form?.requestSubmit()}});
+new MutationObserver(()=>requestAnimationFrame(fitAll)).observe(document.querySelector('main'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+addEventListener('resize',fitAll);
+
+window.__qReady=true;
+renderAll();route();
+}
+</script>
+</body>
+</html>
